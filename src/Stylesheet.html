@@ -1,0 +1,71 @@
+<style>
+  :root {
+    --allowed: #1e8e3e;
+    --not: #d93025;
+    --ink: #202124;
+    --muted: #5f6368;
+    --line: #dadce0;
+    --accent: #1a73e8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    color: var(--ink);
+    margin: 0;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .lede { color: var(--muted); margin: 0 0 12px; }
+  .field { display: block; margin-bottom: 12px; }
+  .field-label { display: block; color: var(--muted); margin-bottom: 4px; }
+  input[type='text'] {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .toolbar { display: flex; gap: 12px; margin-bottom: 8px; }
+  button.link {
+    background: none; border: none; color: var(--accent);
+    cursor: pointer; padding: 0; font-size: 12px;
+  }
+  button.link:hover { text-decoration: underline; }
+
+  .category {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .category-label { font-weight: 500; margin-bottom: 6px; }
+  .choices { display: flex; gap: 6px; }
+  .choice {
+    flex: 1;
+    text-align: center;
+    padding: 5px 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--muted);
+    user-select: none;
+  }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice.sel-allowed { border-color: var(--allowed); color: var(--allowed); background: #e6f4ea; font-weight: 500; }
+  .choice.sel-not { border-color: var(--not); color: var(--not); background: #fce8e6; font-weight: 500; }
+  .choice.sel-skip { border-color: var(--accent); color: var(--accent); background: #e8f0fe; font-weight: 500; }
+
+  .actions { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  button.primary, button.secondary {
+    padding: 10px; border-radius: 4px; cursor: pointer; font-size: 13px; border: 1px solid transparent;
+  }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:hover { background: #1765cc; }
+  button.secondary { background: #fff; color: var(--accent); border-color: var(--line); }
+  button:disabled { opacity: 0.5; cursor: default; }
+
+  .status { min-height: 16px; margin-top: 10px; color: var(--muted); }
+  .status.ok { color: var(--allowed); }
+  .status.err { color: var(--not); }
+  .loading { color: var(--muted); }
+</style>

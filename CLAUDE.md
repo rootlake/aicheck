@@ -4,11 +4,10 @@ Context for anyone (human or Claude Code) picking this project up, e.g. in Curso
 
 ## What this is
 
-**Pomfret AI Trust** — a Google Docs **Editor Add-on** that lets a teacher mark
+**AI Check** — a Google Docs **Editor Add-on** that lets a teacher mark
 each type of AI use as Allowed / Not allowed / Skip and writes a plain-language
 "AI Use Agreement" into the document. It's a pre-submission checklist and a
-teacher↔student conversation starter. Modeled on AVID Open Access's
-"AI: Trust You?", rebuilt so Pomfret owns the categories and wording.
+teacher↔student conversation starter. Pomfret owns the categories and wording.
 
 ## How it's built
 

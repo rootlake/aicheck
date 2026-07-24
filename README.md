@@ -1,12 +1,9 @@
-# Pomfret AI Trust
+# AI Check
 
 A Google Docs add-on that helps teachers and students be transparent about AI
 use. A teacher marks each type of AI use as **Allowed** or **Not allowed**, and
 the add-on writes a plain-language **AI Use Agreement** into the document — a
 pre-submission checklist and a conversation starter in one.
-
-Inspired by AVID Open Access's ["AI: Trust You?"](https://avidopenaccess.org/resource/ai-trust-you/),
-rebuilt as Pomfret's own so we control the categories and the wording.
 
 > **Status:** v0.1 — working prototype, seeded with starter content. Meant for a
 > small teacher pilot. See [Roadmap](#roadmap).
@@ -61,7 +58,7 @@ Google's Apps Script CLI. This is also what makes the project editable in Cursor
    ```
 2. **Create the Apps Script project** (one time)
    ```bash
-   npx clasp create --type standalone --title "Pomfret AI Trust" --rootDir src
+   npx clasp create --type standalone --title "AI Check" --rootDir src
    ```
    This creates `.clasp.json` with your `scriptId` (git-ignored — it's personal).
    If you already have a script, copy `.clasp.json.example` to `.clasp.json` and
@@ -76,7 +73,7 @@ Google's Apps Script CLI. This is also what makes the project editable in Cursor
 
 1. In the Apps Script editor, choose **Deploy ▸ Test deployments**.
 2. Pick **Editor Add-on**, select a test document, and **Install / Execute**.
-3. In that Google Doc: **Extensions ▸ AI Trust ▸ Open checklist**.
+3. In that Google Doc: **Extensions ▸ AI Check ▸ Open checklist**.
 
 ## Share with a few teachers (pilot)
 
@@ -85,7 +82,7 @@ The simplest pilot path — no Marketplace listing required:
 1. In the Apps Script editor, share the **script project** itself with each
    teacher's Google account (**Share**, top right — give Editor or Viewer).
 2. Each teacher opens the project and runs **Deploy ▸ Test deployments ▸
-   Install** for their own account, then uses it from **Extensions ▸ AI Trust**.
+   Install** for their own account, then uses it from **Extensions ▸ AI Check**.
 
 For a smoother install (no Apps Script editor for teachers) you'll later publish
 it **unlisted** to the Google Workspace Marketplace — that needs a Google Cloud

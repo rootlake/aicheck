@@ -8,7 +8,6 @@ Claude Code**, do the quick setup below, then paste the kickoff prompt.
 ```bash
 git clone https://github.com/rootlake/aicheck.git
 cd aicheck
-git checkout claude/school-ai-trust-checklist-huslir   # or main once merged
 npm install
 ```
 
@@ -16,13 +15,13 @@ npm install
 
 ```bash
 npm run login          # opens a browser — sign in with your Pomfret Google account
-npx clasp create --type standalone --title "Pomfret AI Trust" --rootDir src
+npx clasp create --type standalone --title "AI Check" --rootDir src
 npm run push
 npm run open           # opens the Apps Script editor
 ```
 
 Then in the Apps Script editor: **Deploy ▸ Test deployments ▸ Editor Add-on**,
-pick a test doc, install, and open it from **Extensions ▸ AI Trust** in that doc.
+pick a test doc, install, and open it from **Extensions ▸ AI Check** in that doc.
 
 (`.clasp.json` is created by `clasp create` and is git-ignored — it's personal.)
 
@@ -32,7 +31,7 @@ Open the folder in Cursor, start Claude Code, and paste this:
 
 ---
 
-> You're picking up **Pomfret AI Trust**, a Google Docs Editor Add-on managed
+> You're picking up **AI Check**, a Google Docs Editor Add-on managed
 > with clasp. Read `CLAUDE.md` and `README.md` first — they explain the
 > architecture, the server↔client contract, and the conventions. The whole
 > checklist (categories + wording) lives in `src/Content.js`; that's the file we

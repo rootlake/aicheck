@@ -2,7 +2,7 @@
  * Code.js — server side (runs in Google Apps Script).
  *
  * Responsibilities:
- *   - add the "AI Trust" menu and open the sidebar
+ *   - add the "AI Check" menu and open the sidebar
  *   - hand the checklist content + any saved selections to the sidebar
  *   - save the teacher's selections onto the document (so a copied doc keeps them)
  *   - write the generated agreement into the document
@@ -10,14 +10,14 @@
  * The checklist wording lives in Content.js. UI lives in Sidebar.html.
  */
 
-var MENU_NAME = 'AI Trust';
-var SIDEBAR_TITLE = 'AI Trust';
-var PROP_SELECTIONS = 'aiTrustSelections'; // stored on the document
-var PROP_ASSIGNMENT = 'aiTrustAssignment';
+var MENU_NAME = 'AI Check';
+var SIDEBAR_TITLE = 'AI Check';
+var PROP_SELECTIONS = 'aiCheckSelections'; // stored on the document
+var PROP_ASSIGNMENT = 'aiCheckAssignment';
 
 // Marks the block we insert, so a re-generate can replace it instead of stacking.
-var MARK_START = '⁣AI-TRUST-START⁣';
-var MARK_END = '⁣AI-TRUST-END⁣';
+var MARK_START = '⁣AI-CHECK-START⁣';
+var MARK_END = '⁣AI-CHECK-END⁣';
 
 /**
  * Runs when the document is opened. Adds the menu.
@@ -88,7 +88,7 @@ function saveSelections(payload) {
 
 /**
  * Writes the agreement into the document, then saves the selections.
- * Replaces any previous AI Trust block so re-generating stays clean.
+ * Replaces any previous AI Check block so re-generating stays clean.
  * @param {Object} payload {selections, assignment}
  * @return {Object} a short summary for the sidebar to show
  */

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <?!= include('Stylesheet'); ?>
+  </head>
+  <body>
+    <div id="app">
+      <p class="lede">
+        Choose how students may use AI for this assignment, then write it into
+        the document. Selections are saved with the doc, so a copy keeps them.
+      </p>
+
+      <label class="field">
+        <span class="field-label">Assignment name (optional)</span>
+        <input id="assignment" type="text" placeholder="e.g. Unit 3 Essay" />
+      </label>
+
+      <div class="toolbar">
+        <button class="link" type="button" data-set-all="allowed">All allowed</button>
+        <button class="link" type="button" data-set-all="not">All not allowed</button>
+        <button class="link" type="button" data-set-all="skip">Clear</button>
+      </div>
+
+      <div id="categories" class="loading">Loading…</div>
+
+      <div class="actions">
+        <button id="generate" class="primary" type="button">Write into document</button>
+        <button id="save" class="secondary" type="button">Save selections</button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+    </div>
+
+    <?!= include('JavaScript'); ?>
+  </body>
+</html>

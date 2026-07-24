@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Check — Pomfret</title>
+<style>
+  :root{
+    --ink:#182233; --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+    --accent:#1d3a6e; --green:#15683f;
+    --writing:#c0563f; --reading:#3f5bc0; --research:#2f8f5b; --av:#8a53a8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:680px;margin:0 auto;padding:24px 18px 72px;transition:max-width .2s}
+  body.wide .wrap{max-width:960px}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+  h2{font-size:16px;margin:20px 0 8px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+  .rolebar{display:inline-flex;gap:2px;background:#e2e8f0;border-radius:8px;padding:3px;margin-bottom:16px}
+  .rolebar button{border:0;background:transparent;padding:6px 14px;border-radius:6px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer}
+  .rolebar button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  label.q{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+  label.q:first-child{margin-top:0}
+  .radios{display:flex;gap:18px} .radios label{padding:2px 0}
+  .radios label,.checks label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400}
+  .checks{columns:2;column-gap:18px} .checks label{padding:3px 0}
+  input[type=radio],input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex:none}
+  input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-top:6px}
+  .grp{border:1px solid var(--line);border-left:3px solid var(--gc);border-radius:8px;padding:11px 13px}
+  .grp h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--gc);text-transform:uppercase;letter-spacing:.03em;display:flex;gap:6px}
+  .grp label{display:flex;gap:7px;padding:3px 0;cursor:pointer;font-size:14px;align-items:flex-start}
+  .grp input[type=text]{margin-top:7px}
+  .actions{display:flex;gap:10px;margin-top:20px}
+  button.btn{border:0;border-radius:8px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;color:#fff;cursor:pointer}
+  .btn.blue{background:var(--accent)} .btn.green{background:var(--green)} .btn.grey{background:#64748b}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .slider{width:100%;accent-color:var(--accent);margin:12px 0 2px}
+  .out{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:14px}
+  .out .line{display:flex;gap:9px;padding:5px 0;align-items:flex-start}
+  .linkbox{display:flex;gap:8px;margin-top:8px}
+  .linkbox input{font-size:12px;color:var(--muted)}
+  .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  .hidden{display:none}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI Check</h1>
+  <p class="sub">Teachers set AI expectations for an assignment; students declare how they used it.</p>
+
+  <div class="rolebar" id="rolebar">
+    <button data-role="teacher" class="on">Teacher setup</button>
+    <button data-role="student">Student statement</button>
+  </div>
+
+  <div class="card" id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- Taxonomy: the one place to edit categories & wording ----
+const SERVICES = ['ChatGPT','Claude','Gemini','Perplexity','Grammarly','Other'];
+
+const QUADRANTS = [
+  { id:'writing',  label:'Writing',      icon:'✏️', verb:'content creation', items:[
+    ['generate_ideas','Generate Ideas'],['draft','Draft'],['outline','Outline'],
+    ['rephrase','Rephrase'],['get_unstuck','Get Unstuck'],['review','Review/Provide Feedback'] ] },
+  { id:'reading',  label:'Reading',      icon:'💡', verb:'reading support', items:[
+    ['simplify','Simplify'],['translate','Translate'],['summarize','Summarize'] ] },
+  { id:'research', label:'Research',     icon:'🔍', verb:'research assistance', extra:'persona', items:[
+    ['research','Research'],['connections','Ask AI to make connections'],
+    ['persona','Create a persona of an expert / historical figure and question them'] ] },
+  { id:'av',       label:'Audio Visual', icon:'🎥', verb:'audio/visual content', items:[
+    ['generate_image','Generate Image'],['produce_song','Produce Song'],
+    ['create_video','Create Video'],['build_presentation','Build Presentation'] ] },
+];
+const WAY_LABEL = Object.fromEntries(QUADRANTS.flatMap(q=>q.items));
+const WAY_QUAD  = Object.fromEntries(QUADRANTS.flatMap(q=>q.items.map(([id])=>[id,q])));
+
+// ---- config <-> URL ----
+const enc = c => btoa(encodeURIComponent(JSON.stringify(c)));
+const dec = s => JSON.parse(decodeURIComponent(atob(s)));
+function readConfigFromUrl(){
+  const m = location.hash.match(/setup=([^&]+)/);
+  try { return m ? dec(m[1]) : null; } catch(e){ return null; }
+}
+
+const today = () => new Date().toLocaleDateString(undefined,{year:'numeric',month:'numeric',day:'numeric'});
+
+// ---- statement builder (shared by teacher expectations & student statement) ----
+// role: 'teacher' -> "You may use AI..."  |  'student' -> "I used AI..."
+function buildLines(cfg, role, extra){
+  const S = role==='teacher'
+    ? { head:'AI may be used in this assignment', headNo:'AI may NOT be used in this assignment',
+        tools:'Approved tool(s): ', way:v=>'You may use AI for '+v+': ' }
+    : { head:'I used AI in this assignment', headNo:'I did not use AI in this assignment',
+        tools:'I used the following service(s): ', way:v=>'I used AI for '+v+': ' };
+  const lines = [];
+  if(!cfg.aiAllowed){ lines.push(['🤖', S.headNo]); return lines; }
+  lines.push(['🤖', S.head]);
+  if(role==='student' && extra && extra.pct!=null)
+    lines.push(['➤', 'I estimate that '+extra.pct+'% of this work was created by AI']);
+  if(cfg.services && cfg.services.length)
+    lines.push(['➤', S.tools + cfg.services.join(', ') + ' — ' + today()]);
+  for(const q of QUADRANTS){
+    const picked = (cfg.ways||[]).filter(w => WAY_QUAD[w] && WAY_QUAD[w].id===q.id);
+    if(!picked.length) continue;
+    let txt = S.way(q.verb) + picked.map(w=>WAY_LABEL[w]).join(', ');
+    if(picked.includes('persona') && cfg.persona) txt += ' (' + cfg.persona + ')';
+    lines.push([q.icon, txt]);
+  }
+  return lines;
+}
+function renderOut(lines){
+  return '<div class="out">'+lines.map(([e,t])=>
+    '<div class="line"><span>'+e+'</span><span>'+t.replace(/</g,'&lt;')+'</span></div>').join('')+'</div>';
+}
+
+// ---- small UI helpers ----
+function quadGrid(allowedWays){ // allowedWays=null => all (teacher). else restrict (student)
+  return '<div class="grid">'+QUADRANTS.map(q=>{
+    const items = q.items.filter(([id])=> !allowedWays || allowedWays.includes(id));
+    if(!items.length) return '';
+    return '<div class="grp" style="--gc:var(--'+q.id+')"><h3>'+q.icon+' '+q.label+'</h3>'+
+      items.map(([id,lab])=>'<label><input type="checkbox" data-way="'+id+'"><span>'+lab+'</span></label>').join('')+
+      (q.extra==='persona' && items.some(([id])=>id==='persona')
+        ? '<input type="text" data-persona placeholder="Specify persona (optional)">' : '')+
+    '</div>';
+  }).join('')+'</div>';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}
+function copy(text){navigator.clipboard.writeText(text).then(()=>toast('Copied'));}
+function linesToText(lines){return lines.map(([e,t])=>e+' '+t).join('\n');}
+
+// ---- collect selections from the current DOM ----
+function collectWays(root){
+  const ways=[...root.querySelectorAll('[data-way]:checked')].map(c=>c.dataset.way);
+  const p=root.querySelector('[data-persona]');
+  return {ways, persona:p?p.value.trim():''};
+}
+
+// ================= TEACHER =================
+function renderTeacher(){
+  const app=document.getElementById('app');
+  app.innerHTML = `
+    <label class="q">May students use AI in this assignment?</label>
+    <div class="radios">
+      <label><input type="radio" name="ai" value="yes" checked> Yes</label>
+      <label><input type="radio" name="ai" value="no"> No</label>
+    </div>
+    <input type="text" id="assignment" placeholder="Assignment name (optional)" style="margin-top:14px">
+    <div id="detail">
+      <label class="q">Which service(s) may students use?</label>
+      <div class="checks" id="services">
+        ${SERVICES.map(s=>`<label><input type="checkbox" data-svc="${s}"> ${s}</label>`).join('')}
+      </div>
+      <input type="text" id="otherSvc" placeholder="Specify other service" class="hidden">
+      <label class="q">In what ways may AI be used?</label>
+      ${quadGrid(null)}
+    </div>
+    <div class="actions">
+      <button class="btn green" id="gen">Generate Expectations</button>
+    </div>
+    <div id="result"></div>`;
+
+  const detail=app.querySelector('#detail');
+  app.querySelectorAll('input[name=ai]').forEach(r=>r.onchange=()=>{
+    detail.classList.toggle('hidden', app.querySelector('input[name=ai]:checked').value==='no');
+  });
+  const otherSvc=app.querySelector('#otherSvc');
+  app.querySelector('[data-svc="Other"]').onchange=e=>otherSvc.classList.toggle('hidden',!e.target.checked);
+
+  app.querySelector('#gen').onclick=()=>{
+    const aiAllowed = app.querySelector('input[name=ai]:checked').value==='yes';
+    let services=[...app.querySelectorAll('[data-svc]:checked')].map(c=>c.dataset.svc);
+    if(services.includes('Other')){ services=services.filter(s=>s!=='Other'); const o=otherSvc.value.trim(); if(o)services.push(o); }
+    const {ways,persona}=collectWays(app);
+    const cfg={aiAllowed, assignment:app.querySelector('#assignment').value.trim(), services, ways, persona};
+    showTeacherResult(cfg);
+  };
+}
+function showTeacherResult(cfg){
+  const lines=buildLines(cfg,'teacher');
+  const link=location.origin+location.pathname+'#setup='+enc(cfg);
+  const r=document.getElementById('result');
+  r.innerHTML = `
+    <h2>${cfg.assignment?cfg.assignment+' — ':''}AI Check: Expectations</h2>
+    ${renderOut(lines)}
+    <div class="actions"><button class="btn grey" id="copyExp">Copy text</button></div>
+    <h2>Share with students</h2>
+    <p class="hint">Send this link. It opens the student form with only what you allowed above — your clone-able template.</p>
+    <div class="linkbox"><input type="text" id="slink" value="${link}" readonly><button class="btn blue" id="copyLink">Copy link</button></div>
+    <div class="actions"><button class="btn grey" id="preview">Preview student form →</button></div>`;
+  r.querySelector('#copyExp').onclick=()=>copy(linesToText(lines));
+  r.querySelector('#copyLink').onclick=()=>copy(link);
+  r.querySelector('#preview').onclick=()=>{location.hash='setup='+enc(cfg);setRole('student');};
+  r.scrollIntoView({behavior:'smooth'});
+}
+
+// ================= STUDENT =================
+function renderStudent(){
+  const app=document.getElementById('app');
+  const cfg=readConfigFromUrl();
+  if(!cfg){
+    app.innerHTML=`<p class="sub">No assignment loaded. A teacher shares a link that opens this form. For a demo, switch to <b>Teacher setup</b>, generate, then click “Preview student form”.</p>`;
+    return;
+  }
+  if(!cfg.aiAllowed){
+    app.innerHTML=`<h2>${cfg.assignment?cfg.assignment+' — ':''}AI Check: Statement</h2>${renderOut(buildLines({aiAllowed:false},'student'))}`;
+    return;
+  }
+  app.innerHTML = `
+    <label class="q">What percentage of your work did AI help you with?</label>
+    <input type="range" min="0" max="100" value="15" step="5" class="slider" id="pct">
+    <p class="hint" id="pctLabel"></p>
+    <label class="q">Which service(s) did you use?</label>
+    <div class="checks" id="svc">
+      ${(cfg.services||[]).map(s=>`<label><input type="checkbox" data-svc="${s}" checked> ${s}</label>`).join('') || '<p class="hint">No services specified.</p>'}
+    </div>
+    <label class="q">In what ways did you use AI?</label>
+    ${quadGrid(cfg.ways||[])}
+    <div class="actions"><button class="btn green" id="gen">Generate Statement</button></div>
+    <div id="result"></div>`;
+  const pct=app.querySelector('#pct'), pctLabel=app.querySelector('#pctLabel');
+  const upd=()=>pctLabel.textContent='AI helped with roughly '+pct.value+'% of your work.'; pct.oninput=upd; upd();
+
+  app.querySelector('#gen').onclick=()=>{
+    const services=[...app.querySelectorAll('[data-svc]:checked')].map(c=>c.dataset.svc);
+    const {ways,persona}=collectWays(app);
+    const out={aiAllowed:true, assignment:cfg.assignment, services, ways, persona};
+    const lines=buildLines(out,'student',{pct:pct.value});
+    const r=app.querySelector('#result');
+    r.innerHTML=`<h2>${cfg.assignment?cfg.assignment+' — ':''}AI Check: Statement</h2>${renderOut(lines)}
+      <div class="actions"><button class="btn grey" id="copySt">Copy statement</button></div>`;
+    r.querySelector('#copySt').onclick=()=>copy(linesToText(lines));
+    r.scrollIntoView({behavior:'smooth'});
+  };
+}
+
+// ================= role switching =================
+function setRole(role){
+  document.querySelectorAll('#rolebar button').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
+  document.body.classList.toggle('wide', role==='teacher');
+  role==='teacher'?renderTeacher():renderStudent();
+}
+document.querySelectorAll('#rolebar button').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
+
+// self-test: config round-trips through the URL codec
+(function selftest(){
+  const c={aiAllowed:true,assignment:'X',services:['Gemini'],ways:['generate_ideas','persona'],persona:'Einstein'};
+  console.assert(JSON.stringify(dec(enc(c)))===JSON.stringify(c),'config round-trip failed');
+  console.assert(buildLines(c,'student',{pct:20}).length===3,'buildLines line count off');
+})();
+
+// student link => open student view; else teacher
+setRole(readConfigFromUrl()?'student':'teacher');
+</script>
+</body>
+</html>

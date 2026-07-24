@@ -1,0 +1,128 @@
+<script>
+  var CHOICES = [
+    { key: 'allowed', label: 'Allowed' },
+    { key: 'not', label: 'Not allowed' },
+    { key: 'skip', label: 'Skip' }
+  ];
+
+  var state = { content: null, selections: {} };
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    attrs = attrs || {};
+    Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') node.className = attrs[k];
+      else if (k === 'text') node.textContent = attrs[k];
+      else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { node.appendChild(c); });
+    return node;
+  }
+
+  function renderCategories() {
+    var host = document.getElementById('categories');
+    host.className = '';
+    host.innerHTML = '';
+    state.content.categories.forEach(function (cat) {
+      var choicesWrap = el('div', { class: 'choices' });
+      CHOICES.forEach(function (choice) {
+        var current = state.selections[cat.id] || 'skip';
+        var label = el('label', {
+          class: 'choice' + (current === choice.key ? ' sel-' + choice.key : ''),
+          'data-cat': cat.id,
+          'data-choice': choice.key,
+          text: choice.label
+        });
+        label.addEventListener('click', function () {
+          state.selections[cat.id] = choice.key;
+          renderCategories();
+        });
+        choicesWrap.appendChild(label);
+      });
+      host.appendChild(
+        el('div', { class: 'category' }, [
+          el('div', { class: 'category-label', text: cat.label }),
+          choicesWrap
+        ])
+      );
+    });
+  }
+
+  function setAll(value) {
+    state.content.categories.forEach(function (cat) {
+      state.selections[cat.id] = value;
+    });
+    renderCategories();
+  }
+
+  function setStatus(msg, kind) {
+    var s = document.getElementById('status');
+    s.textContent = msg || '';
+    s.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function currentPayload() {
+    return {
+      selections: state.selections,
+      assignment: document.getElementById('assignment').value
+    };
+  }
+
+  function busy(on) {
+    document.getElementById('generate').disabled = on;
+    document.getElementById('save').disabled = on;
+  }
+
+  function onGenerate() {
+    busy(true);
+    setStatus('Writing…');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        busy(false);
+        setStatus(
+          'Done — ' + res.allowedCount + ' allowed, ' +
+          res.notAllowedCount + ' not allowed written into the document.',
+          'ok'
+        );
+      })
+      .withFailureHandler(function (err) {
+        busy(false);
+        setStatus(err.message || 'Something went wrong.', 'err');
+      })
+      .generateAgreement(currentPayload());
+  }
+
+  function onSave() {
+    busy(true);
+    setStatus('Saving…');
+    google.script.run
+      .withSuccessHandler(function () {
+        busy(false);
+        setStatus('Selections saved with this document.', 'ok');
+      })
+      .withFailureHandler(function (err) {
+        busy(false);
+        setStatus(err.message || 'Could not save.', 'err');
+      })
+      .saveSelections(currentPayload());
+  }
+
+  function init(data) {
+    state.content = data.content;
+    state.selections = data.selections || {};
+    document.getElementById('assignment').value = data.assignment || '';
+    renderCategories();
+    document.getElementById('generate').addEventListener('click', onGenerate);
+    document.getElementById('save').addEventListener('click', onSave);
+    document.querySelectorAll('[data-set-all]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setAll(btn.getAttribute('data-set-all')); });
+    });
+  }
+
+  google.script.run
+    .withSuccessHandler(init)
+    .withFailureHandler(function (err) {
+      setStatus(err.message || 'Could not load the checklist.', 'err');
+    })
+    .getInitialData();
+</script>

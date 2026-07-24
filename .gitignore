@@ -1,0 +1,11 @@
+# clasp — machine/user-specific, holds your scriptId
+.clasp.json
+
+# node
+node_modules/
+npm-debug.log*
+
+# os / editor
+.DS_Store
+.vscode/
+*.log
